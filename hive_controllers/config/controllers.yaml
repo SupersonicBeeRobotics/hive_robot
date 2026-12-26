@@ -1,0 +1,18 @@
+# Controller settings. Wheel names and geometry come from
+# <description_package>/config/drive.yaml, loaded after this file.
+joint_state_broadcaster:
+  ros__parameters:
+    type: joint_state_broadcaster/JointStateBroadcaster
+
+drive_controller:
+  ros__parameters:
+    type: diff_drive_controller/DiffDriveController
+    base_frame_id: base_link
+    odom_frame_id: odom
+    enable_odom_tf: true
+    publish_rate: 50.0
+    cmd_vel_timeout: 0.5
+    linear.x.max_velocity: 1.0
+    linear.x.min_velocity: -1.0
+    angular.z.max_velocity: 2.0
+    angular.z.min_velocity: -2.0

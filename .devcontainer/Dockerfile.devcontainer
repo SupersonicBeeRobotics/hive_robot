@@ -1,0 +1,17 @@
+FROM ros:lyrical-ros-base@sha256:2c189bf7c3778598c7e3146caaad8a5bef6c68a35994656ba1374248e8bab65f
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential cmake git sudo pkg-config libusb-1.0-0-dev xterm mesa-utils \
+    python3-colcon-common-extensions python3-rosdep python3-vcstool \
+    ros-lyrical-ros2-controllers ros-lyrical-ros2-control ros-lyrical-gz-ros2-control \
+    ros-lyrical-ros-gz ros-lyrical-xacro ros-lyrical-rviz2 \
+    ros-lyrical-joint-state-publisher ros-lyrical-robot-state-publisher \
+    ros-lyrical-joy ros-lyrical-teleop-twist-joy ros-lyrical-teleop-twist-keyboard \
+    && rm -rf /var/lib/apt/lists/*
+RUN if id ubuntu >/dev/null 2>&1; then usermod -l dev -d /home/dev -m ubuntu && groupmod -n dev ubuntu; \
+    else useradd -m -s /bin/bash dev; fi \
+    && echo 'dev ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/dev \
+    && chmod 0440 /etc/sudoers.d/dev && mkdir -p /workspaces && chown dev:dev /workspaces
+USER dev
+WORKDIR /workspaces
+RUN echo 'source /opt/ros/lyrical/setup.bash' >> ~/.bashrc \
+    && echo '[ -f /workspaces/install/setup.bash ] && source /workspaces/install/setup.bash' >> ~/.bashrc

@@ -1,0 +1,37 @@
+{
+  "name": "Hive (ROS 2 Lyrical)",
+  "build": {"dockerfile": "Dockerfile.devcontainer"},
+  "workspaceMount": "source=${localWorkspaceFolder}/..,target=/workspaces/src,type=bind",
+  "workspaceFolder": "/workspaces/src/hive_robot",
+  "remoteUser": "dev",
+  "updateRemoteUserUID": true,
+  "postCreateCommand": "bash scripts/setup.sh bootstrap",
+
+  // GUI and GPU through WSLg (Windows 11 + WSL2). On a Linux desktop replace these
+  // with the host's /tmp/.X11-unix and drop /dev/dxg and /usr/lib/wsl.
+  "runArgs": ["--device=/dev/dxg"],
+  "mounts": [
+    "source=/mnt/wslg/.X11-unix,target=/tmp/.X11-unix,type=bind",
+    "source=/mnt/wslg,target=/mnt/wslg,type=bind",
+    "source=/usr/lib/wsl,target=/usr/lib/wsl,type=bind,readonly"
+  ],
+  "containerEnv": {
+    "DISPLAY": "${localEnv:DISPLAY}",
+    "WAYLAND_DISPLAY": "${localEnv:WAYLAND_DISPLAY}",
+    "XDG_RUNTIME_DIR": "/mnt/wslg/runtime-dir",
+    "PULSE_SERVER": "${localEnv:PULSE_SERVER}",
+    "LD_LIBRARY_PATH": "/usr/lib/wsl/lib",
+    "GALLIUM_DRIVER": "d3d12"
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-python.python",
+        "redhat.vscode-yaml",
+        "redhat.vscode-xml"
+      ]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# Hardware profile: everything the robot computer needs. No simulator.
+#   vcs import src < hive_robot/hive.repos
+#   colcon build --packages-up-to hive_robot
+# Add sbrobotics_control here when its ros2_control hardware plugin replaces the mock.
+repositories:
+  hive_description:
+    type: git
+    url: https://github.com/SupersonicBeeRobotics/hive_description.git
+    version: lyrical

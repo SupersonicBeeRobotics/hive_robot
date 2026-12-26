@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>hive_robot</name>
+  <version>0.0.1</version>
+  <description>Metapackage: everything needed to run Hive on its own hardware</description>
+
+  <maintainer email="m.halimi123@gmail.com">Mergim Halimi</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>hive_bringup</exec_depend>
+  <exec_depend>hive_controllers</exec_depend>
+  <exec_depend>hive_description</exec_depend>
+  <exec_depend>hive_navigation</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
