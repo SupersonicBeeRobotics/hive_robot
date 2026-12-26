@@ -1,17 +1,121 @@
-FROM ros:lyrical-ros-base@sha256:2c189bf7c3778598c7e3146caaad8a5bef6c68a35994656ba1374248e8bab65f
+FROM ros:lyrical-ros-base@sha256:2c189bf7c3778598c7e3146caaad8a5bef6c68a35994656ba1374248e8bab65f AS devcontainer
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+ARG USER_UID=1000
+ARG USER_GID=1000
+ARG USERNAME=devuser
+
+# Reassign default 'ubuntu' user to avoid UID/GID conflicts
+RUN if id -u ubuntu >/dev/null 2>&1; then \
+  usermod -u 2000 -d /home/ubuntu ubuntu && \
+  groupmod -g 2000 ubuntu; \
+  fi
+
+# Create user matching host UID/GID
+RUN groupadd -g ${USER_GID} ${USERNAME} && \
+  useradd -u ${USER_UID} -g ${USER_GID} -m -s /bin/bash ${USERNAME}
+
+# Install base development dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential cmake git sudo pkg-config libusb-1.0-0-dev xterm mesa-utils \
-    python3-colcon-common-extensions python3-rosdep python3-vcstool \
-    ros-lyrical-ros2-controllers ros-lyrical-ros2-control ros-lyrical-gz-ros2-control \
-    ros-lyrical-ros-gz ros-lyrical-xacro ros-lyrical-rviz2 \
-    ros-lyrical-joint-state-publisher ros-lyrical-robot-state-publisher \
-    ros-lyrical-joy ros-lyrical-teleop-twist-joy ros-lyrical-teleop-twist-keyboard \
-    && rm -rf /var/lib/apt/lists/*
-RUN if id ubuntu >/dev/null 2>&1; then usermod -l dev -d /home/dev -m ubuntu && groupmod -n dev ubuntu; \
-    else useradd -m -s /bin/bash dev; fi \
-    && echo 'dev ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/dev \
-    && chmod 0440 /etc/sudoers.d/dev && mkdir -p /workspaces && chown dev:dev /workspaces
-USER dev
-WORKDIR /workspaces
-RUN echo 'source /opt/ros/lyrical/setup.bash' >> ~/.bashrc \
-    && echo '[ -f /workspaces/install/setup.bash ] && source /workspaces/install/setup.bash' >> ~/.bashrc
+  build-essential \
+  ca-certificates \
+  clang \
+  clang-tools \
+  clangd \
+  clang-format \
+  clang-tidy \
+  cmake \
+  cmake-format \
+  curl \
+  git \
+  git-lfs \
+  gnupg \
+  ninja-build \
+  openssh-client \
+  pkg-config \
+  python-is-python3 \
+  python3 \
+  python3-pip \
+  python3-venv \
+  software-properties-common
+
+# Install development analysis and debugging tools
+RUN apt-get install -y --no-install-recommends \
+  cppcheck \
+  doxygen \
+  gawk \
+  gdb \
+  graphviz \
+  lcov \
+  valgrind
+
+# Install additional CLI and system tools
+RUN apt-get install -y --no-install-recommends \
+  bash-completion \
+  can-utils \
+  file \
+  fontconfig \
+  htop \
+  iproute2 \
+  iputils-ping \
+  jq \
+  less \
+  locales \
+  lsof \
+  lsb-release \
+  mesa-utils \
+  ripgrep \
+  shellcheck \
+  strace \
+  sudo \
+  tree \
+  usbutils \
+  vim \
+  wget \
+  xterm \
+  zstd
+
+# ROS 2 workspace tools and the packages every SB Robotics robot uses. Robot specific
+# dependencies are installed by rosdep when the container is created.
+RUN apt-get install -y --no-install-recommends \
+  libusb-1.0-0-dev \
+  python3-colcon-common-extensions \
+  python3-rosdep \
+  python3-vcstool \
+  ros-${ROS_DISTRO}-gz-ros2-control \
+  ros-${ROS_DISTRO}-joint-state-publisher \
+  ros-${ROS_DISTRO}-joy \
+  ros-${ROS_DISTRO}-robot-state-publisher \
+  ros-${ROS_DISTRO}-ros-gz \
+  ros-${ROS_DISTRO}-ros2-control \
+  ros-${ROS_DISTRO}-ros2-controllers \
+  ros-${ROS_DISTRO}-rviz2 \
+  ros-${ROS_DISTRO}-teleop-twist-joy \
+  ros-${ROS_DISTRO}-teleop-twist-keyboard \
+  ros-${ROS_DISTRO}-xacro
+
+# Grant the development user access to serial, input and video devices (IO board, joystick, cameras).
+RUN for group in dialout plugdev video input; do \
+  if getent group "${group}" >/dev/null; then usermod -aG "${group}" ${USERNAME}; fi; \
+  done
+
+# Allow the user to execute sudo commands without a password prompt
+RUN echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/${USERNAME} && \
+  chmod 0440 /etc/sudoers.d/${USERNAME}
+
+# Remove apt list files
+RUN rm -rf /var/lib/apt/lists/*
+
+# Setup default font and locale
+RUN locale-gen en_US.UTF-8 && \
+  update-locale LANG=en_US.UTF-8
+ENV LANG=en_US.UTF-8
+
+# Switch to the non-root user and set the working directory
+USER ${USERNAME}
+WORKDIR /home/${USERNAME}
+
+# Source ROS 2 and the workspace overlay in every shell
+RUN echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >> ~/.bashrc && \
+  echo '[ -f "${BUILD_ROOT}/install/setup.bash" ] && source "${BUILD_ROOT}/install/setup.bash"' >> ~/.bashrc

@@ -1,21 +1,21 @@
 {
-  "name": "Hive (ROS 2 Lyrical)",
-  "build": {"dockerfile": "Dockerfile.devcontainer"},
-  "workspaceMount": "source=${localWorkspaceFolder}/..,target=/workspaces/src,type=bind",
-  "workspaceFolder": "/workspaces/src/hive_robot",
-  "remoteUser": "dev",
-  "updateRemoteUserUID": true,
-  "postCreateCommand": "bash scripts/setup.sh bootstrap",
-
-  // GUI and GPU through WSLg (Windows 11 + WSL2). On a Linux desktop replace these
-  // with the host's /tmp/.X11-unix and drop /dev/dxg and /usr/lib/wsl.
-  "runArgs": ["--device=/dev/dxg"],
-  "mounts": [
-    "source=/mnt/wslg/.X11-unix,target=/tmp/.X11-unix,type=bind",
-    "source=/mnt/wslg,target=/mnt/wslg,type=bind",
-    "source=/usr/lib/wsl,target=/usr/lib/wsl,type=bind,readonly"
-  ],
+  "name": "Hive Robot Dev Container",
+  "build": {
+    "context": "..",
+    "dockerfile": "Dockerfile.devcontainer",
+    "args": {
+      "USER_UID": "${localEnv:UID:1000}",
+      "USER_GID": "${localEnv:GID:1000}",
+      "USERNAME": "${localEnv:USER:devuser}"
+    }
+  },
+  // Sibling checkouts are the workspace sources; build, install and log persist on the host.
+  "workspaceFolder": "/home/${localEnv:USER:devuser}/hive_ws/src/${localWorkspaceFolderBasename}",
+  "workspaceMount": "source=${localWorkspaceFolder}/..,target=/home/${localEnv:USER:devuser}/hive_ws/src,type=bind",
+  "privileged": true,
   "containerEnv": {
+    "SHELL": "/bin/bash",
+    "BUILD_ROOT": "/home/${localEnv:USER:devuser}/hive_ws",
     "DISPLAY": "${localEnv:DISPLAY}",
     "WAYLAND_DISPLAY": "${localEnv:WAYLAND_DISPLAY}",
     "XDG_RUNTIME_DIR": "/mnt/wslg/runtime-dir",
@@ -23,15 +23,58 @@
     "LD_LIBRARY_PATH": "/usr/lib/wsl/lib",
     "GALLIUM_DRIVER": "d3d12"
   },
-
+  "remoteUser": "${localEnv:USER:devuser}",
+  "postCreateCommand": "bash scripts/setup.sh bootstrap",
+  "initializeCommand": [
+    "mkdir",
+    "-p",
+    "-m",
+    "700",
+    "--",
+    "${localEnv:HOME}/.claude",
+    "${localEnv:HOME}/.codex",
+    "${localEnv:HOME}/.copilot",
+    "${localEnv:HOME}/.vscode-server",
+    "${localEnv:HOME}/.cache/sbrobotics/hive_ws"
+  ],
+  // WSLg (Windows 11 + WSL2) provides /mnt/wslg and /usr/lib/wsl for display, audio and GPU.
+  // On a Linux desktop remove those two mounts and the WSLg entries in containerEnv.
+  "mounts": [
+    "source=${localEnv:HOME}/.claude,target=/home/${localEnv:USER:devuser}/.claude,type=bind",
+    "source=${localEnv:HOME}/.codex,target=/home/${localEnv:USER:devuser}/.codex,type=bind",
+    "source=${localEnv:HOME}/.copilot,target=/home/${localEnv:USER:devuser}/.copilot,type=bind",
+    "source=${localEnv:HOME}/.vscode-server,target=/home/${localEnv:USER:devuser}/.vscode-server,type=bind",
+    "source=${localEnv:HOME}/.cache/sbrobotics/hive_ws,target=/home/${localEnv:USER:devuser}/hive_ws,type=bind",
+    "source=${localEnv:HOME}/.ssh,target=/home/${localEnv:USER:devuser}/.ssh,type=bind",
+    "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind",
+    "source=/mnt/wslg,target=/mnt/wslg,type=bind",
+    "source=/usr/lib/wsl,target=/usr/lib/wsl,type=bind,readonly",
+    "source=/dev,target=/dev,type=bind"
+  ],
   "customizations": {
     "vscode": {
       "extensions": [
-        "ms-vscode.cpptools",
+        "anthropic.claude-code",
+        "davidanson.vscode-markdownlint",
+        "matepek.vscode-catch2-test-adapter",
+        "ibm.output-colorizer",
+        "ms-azuretools.vscode-containers",
         "ms-python.python",
+        "ms-vscode.cpptools-extension-pack",
+        "shardulm94.trailing-spaces",
+        "redhat.vscode-xml",
         "redhat.vscode-yaml",
-        "redhat.vscode-xml"
+        "streetsidesoftware.code-spell-checker",
+        "cschlosser.doxdocgen",
+        "xaver.clang-format",
+        "openai.chatgpt",
+        "github.vscode-github-actions",
+        "ms-vscode.vscode-serial-monitor",
+        "ranch-hand-robotics.rde-ros-2"
       ]
     }
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
   }
 }

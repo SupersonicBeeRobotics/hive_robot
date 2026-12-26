@@ -16,6 +16,8 @@ code hive_robot
 
 Then reopen the folder in the container. On the first start it clones `hive_description` and `hive_simulation`, installs the dependencies and builds everything.
 
+> Note: The full workspace is available under `~/hive_ws` in the container. Sources stay on the host next to `hive_robot`, and build data is persisted on the host in `~/.cache/sbrobotics/hive_ws` across container rebuilds.
+
 ## Packages
 
 - **hive_robot**: Metapackage, everything the robot computer needs
@@ -26,15 +28,16 @@ Then reopen the folder in the container. On the first start it clones `hive_desc
 
 ## VS Code tasks
 
-- **Bootstrap workspace**: Clones missing repositories, installs dependencies and builds
-- **Build**: Builds the workspace (Ctrl+Shift+B)
-- **Build package**: Builds one selected package and its dependencies
-- **Test**: Runs the tests
-- **Clean build**: Removes build, install and log
-- **Launch: simulation**: Starts Gazebo with the robot
-- **Launch: robot (mock hardware)**: Starts the robot with ros2_control mock hardware
+- **Workspace: Bootstrap**: Clones missing repositories, installs dependencies and builds
+- **Workspace: Build**: Builds the workspace (Ctrl+Shift+B)
+- **Workspace: Build package**: Builds one selected package and its dependencies
+- **Workspace: Test**: Runs the tests
+- **Workspace: Clean build**: Removes build, install and log
+- **Static Analysis**: Runs clang-format, cppcheck and shellcheck
+- **Launch: Simulation**: Starts Gazebo with the robot
+- **Launch: Robot (mock hardware)**: Starts the robot with ros2_control mock hardware
 - **Launch: RViz**: Opens RViz for the simulation or the robot
-- **Teleop: keyboard**: Keyboard control for the simulation or the robot
+- **Teleop: Keyboard**: Keyboard control for the simulation or the robot
 
 ## Robot computer
 
