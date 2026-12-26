@@ -14,7 +14,7 @@ git clone git@github.com:SupersonicBeeRobotics/hive_robot.git
 code hive_robot
 ```
 
-Then reopen the folder in the container. On the first start it clones `hive_description` and `hive_simulation`, installs the dependencies and builds everything.
+Then reopen the folder in the container. On the first start it clones the other repositories next to `hive_robot`, installs the dependencies and builds everything.
 
 > Note: The full workspace is available under `~/hive_ws` in the container. Sources stay on the host next to `hive_robot`, and build data is persisted on the host in `~/.cache/sbrobotics/hive_ws` across container rebuilds.
 

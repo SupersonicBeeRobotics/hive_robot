@@ -1,0 +1,36 @@
+{
+    "C_Cpp.intelliSenseEngine": "default",
+    "C_Cpp.inlayHints.parameterNames.enabled": true,
+    "C_Cpp.default.compileCommands": "${env:BUILD_ROOT}/build/compile_commands.json",
+    "clang-format.fallbackStyle": "none",
+    "editor.formatOnSave": true,
+    "files.associations": {
+        ".clang-format": "plaintext",
+        "*.launch": "xml",
+        "*.xacro": "xml",
+        "*.repos": "yaml"
+    },
+    "[plaintext]": {
+        "editor.formatOnSave": false
+    },
+    "[yaml]": {
+        "editor.formatOnSave": false
+    },
+    "[xml]": {
+        "editor.formatOnSave": false
+    },
+    "editor.rulers": [
+        80,
+        120
+    ],
+    "files.insertFinalNewline": true,
+    "python.analysis.extraPaths": [
+        "/opt/ros/lyrical/lib/python3.14/site-packages"
+    ],
+    "ROS2.distro": "lyrical",
+    "files.watcherExclude": {
+        "**/.git/**": true,
+        "**/.cache/**": true
+    },
+    "cmake.ignoreCMakeListsMissing": true
+}
