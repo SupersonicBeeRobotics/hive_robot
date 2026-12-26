@@ -1,9 +1,13 @@
 # Development workspace (used by the devcontainer): robot computer plus simulation.
-# Keep the first entry identical to hive.repos.
+# Keep the first two entries identical to hive.repos.
 repositories:
   hive_description:
     type: git
     url: https://github.com/SupersonicBeeRobotics/hive_description.git
+    version: lyrical
+  sbrobotics_drivers:
+    type: git
+    url: https://github.com/SupersonicBeeRobotics/sbrobotics_drivers.git
     version: lyrical
   hive_simulation:
     type: git

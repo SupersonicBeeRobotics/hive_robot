@@ -7,3 +7,7 @@ repositories:
     type: git
     url: https://github.com/SupersonicBeeRobotics/hive_description.git
     version: lyrical
+  sbrobotics_drivers:
+    type: git
+    url: https://github.com/SupersonicBeeRobotics/sbrobotics_drivers.git
+    version: lyrical
